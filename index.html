@@ -352,7 +352,7 @@ footer{
 
     <h3 class="nb-subtitle">کتابخانهٔ موضوعی</h3>
     <p class="nb-intro">موضوع موردنظرت را انتخاب کن تا متن، توضیح و یک تمرین کاربردی ببینی.</p>
-    <div id="nbTopics" class="nb-grid"></div>
+    <select id="nbTopicSelect" aria-label="انتخاب موضوع از کتابخانهٔ نهج‌البلاغه" style="width:100%;padding:12px;border:1px solid #b8cdbb;border-radius:12px;background:#fff;color:#294a32;font:inherit"><option value="">انتخاب موضوع…</option></select>
     <div id="nbDetail" class="nb-detail" aria-live="polite"></div>
     <p class="nb-note">یادداشت: برگردان‌های فارسی این بخش برای فهم روان‌تر تهیه شده‌اند و نقل‌قول از ترجمهٔ چاپیِ دارای حق نشر نیستند. شماره‌گذاری حکمت‌ها ممکن است در برخی نسخه‌ها تفاوت داشته باشد؛ شمارهٔ منبع کنار هر متن آمده است.</p>
   </section>
@@ -363,16 +363,12 @@ footer{
       <p class="ds-ref" id="verseOfDayRef"></p>
     </details>
 
-    <details class="ds-card ds-collapsible"><summary>تسبیح دیجیتال</summary>
-      
+    <details class="ds-card ds-collapsible"><summary>اذکار و ادعیه</summary>
+      <p class="ds-intro">شمارندهٔ صلوات و استغفار، همراه با دسترسی به سوره و دعاهای منتخب.</p>
       <div class="ds-row">
         <select id="dhikrSelect" aria-label="انتخاب ذکر">
           <option value="صلوات بر محمد و آل محمد (ص)|100">صلوات — ۱۰۰ مرتبه</option>
           <option value="استغفرالله ربی و أتوب إلیه|100">استغفار — ۱۰۰ مرتبه</option>
-          <option value="لا إله إلا الله|100">لا إله إلا الله — ۱۰۰ مرتبه</option>
-          <option value="سبحان الله|33">سبحان الله — ۳۳ مرتبه</option>
-          <option value="الحمد لله|33">الحمد لله — ۳۳ مرتبه</option>
-          <option value="الله اکبر|33">الله اکبر — ۳۳ مرتبه</option>
         </select>
       </div>
       <div class="ds-counter" id="dhikrCount">۰</div>
@@ -380,16 +376,19 @@ footer{
       <button type="button" class="ds-tap" id="dhikrTap">ذکر را شمردم</button>
       <button type="button" id="dhikrReset" style="background:#68776c">از اول</button>
       <div class="track" style="margin-top:10px"><div class="fill" id="dhikrFill"></div></div>
+      <details style="margin-top:12px"><summary>سورهٔ فتح (۴۸)</summary><p>سورهٔ فتح، ۲۹ آیه دارد. برای نمایش متن کامل عربی، ترجمه و قرائت، از متن کامل قرآن استفاده کن.</p><p><a href="https://quran.com/fa/al-fath" target="_blank" rel="noopener">مشاهدهٔ متن کامل سورهٔ فتح</a></p></details>
+      <details><summary>دعای توسل</summary><p>دعای توسل، نیایشی برای توسل به پیامبر اکرم (ص) و اهل‌بیت (ع) و درخواست شفاعت و حاجت از خداوند است.</p><p><a href="https://shaheedmudassir.com/fa/library/tawassul" target="_blank" rel="noopener">مشاهدهٔ متن کامل دعای توسل</a></p></details>
+      <details><summary>دعای چهاردهم صحیفهٔ سجادیه</summary><p>نیایش امام سجاد (ع) هنگام رسیدن ستم یا ناخوشایندی از سوی ستمگران؛ با محور دادخواهی، پناه‌بردن به خدا و طلب یاری و شکیبایی.</p><p><a href="https://sufism.ir/library-files/hazrate-sajjad/fa/sahifeh-sajjadiyeh-fa.pdf#page=38" target="_blank" rel="noopener">مطالعهٔ متن دعای چهاردهم در صحیفهٔ سجادیه</a></p></details>
     </details>
 
 
 <section class="progress" style="margin-top:15px;text-align:center">
     <h2 style="margin-top:0">نوای انتظار</h2>
     <p>خوانش کوتاه مناجات انتظار با صدای هوش مصنوعی</p>
-    <audio id="noayeEntezarAudio" controls preload="metadata" playsinline src="noaye-entezar-fa.mp3" style="width:100%;max-width:420px;margin:10px auto;display:block" aria-label="پخش نوای انتظار با صدای هوش مصنوعی">
+    <audio id="noayeEntezarAudio" controls autoplay preload="auto" playsinline src="noaye-entezar-fa.mp3" style="width:100%;max-width:420px;margin:10px auto;display:block" aria-label="پخش نوای انتظار با صدای هوش مصنوعی">
       مرورگر شما از پخش صوت پشتیبانی نمی‌کند.
     </audio>
-    <p style="font-size:12px;opacity:.75;margin-bottom:0">صدا با هوش مصنوعی تولید شده است. متن خوانش: «زندگی به یاد آقا، زندگی با امید آمدنش است... اللهم عجل لولیک الفرج.»</p>
+    <p id="noayeAutoplayStatus" style="font-size:12px;opacity:.75;margin-bottom:0">در صورت اجازهٔ مرورگر، نوای انتظار هنگام ورود پخش می‌شود؛ اگر پخش خودکار مسدود شد، دکمهٔ پخش را لمس کن.</p><p style="font-size:12px;opacity:.75;margin-bottom:0">صدا با هوش مصنوعی تولید شده است. متن خوانش: «زندگی به یاد آقا، زندگی با امید آمدنش است... اللهم عجل لولیک الفرج.»</p>
   </section>
 
     <section class="progress auth-status-card" style="margin-top:15px">
@@ -1606,6 +1605,9 @@ document.getElementById('today').textContent =
     document.getElementById('verseOfDayRef').textContent=v[1];
   }catch(e){}
   function dayKey(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  // Try gentle autoplay; browsers may require a user gesture.
+  var waitingAudio=document.getElementById('noayeEntezarAudio');
+  if(waitingAudio){var playAttempt=waitingAudio.play();if(playAttempt&&typeof playAttempt.catch==='function'){playAttempt.catch(function(){var msg=document.getElementById('noayeAutoplayStatus');if(msg)msg.textContent='برای پخش نوای انتظار، دکمهٔ پخش را لمس کن؛ مرورگر پخش خودکار را محدود کرده است.';});}}
   // Tasbih
   var sel=document.getElementById('dhikrSelect'), countEl=document.getElementById('dhikrCount'),
       targetEl=document.getElementById('dhikrTarget'), fillEl=document.getElementById('dhikrFill');
@@ -1673,10 +1675,10 @@ document.getElementById('today').textContent =
     {title:'دعا و امید به خدا',category:'دعا و ارتباط با خدا',arabic:'فَإِذَا نَادَيْتَهُ سَمِعَ نِدَاكَ، وَإِذَا نَاجَيْتَهُ عَلِمَ نَجْوَاكَ.',translation:'هرگاه او را بخوانی، ندایت را می‌شنود؛ و هرگاه با او رازگویی کنی، از راز دلت آگاه است.',source:'نهج‌البلاغه، نامهٔ ۳۱',explain:'دعا راهی برای بازگشت، آرامش و گفت‌وگوی بی‌واسطه با پروردگار است.',exercise:'امروز چند دقیقه با حضور قلب دعا کن و برای یک نفر دیگر نیز خیر بخواه.'}
   ];
   var storeKey='mahdiyaran-nahj-progress-v1';
-  var activityKeywordsByIndex=[['صدقه'],['اسراف'],[],['غیبت'],[],[],['نماز صبح','تأخیر در نماز'],['غیبت'],[],['دروغ'],[],['دعای عهد']];
+  var activityKeywordsByIndex=[['صدقه'],['اسراف'],['وقت‌گذرانی'],['غیبت'],['نماز صبح'],['کمک به والدین'],['نماز صبح','تأخیر در نماز'],['غیبت'],['قرائت قرآن'],['دروغ'],['مطالعه'],['دعای عهد']];
   function normalizeActivityText(s){return String(s||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/ة/g,'ه').replace(/[\u200c\u200f\u064e-\u0652]/g,'').replace(/\s+/g,' ').trim();}
   function activityLabelFor(input){var lab=null;if(input.id){lab=document.querySelector('label[for="'+input.id+'"]');}if(!lab&&input.closest){var wrap=input.closest('.activity');lab=wrap?wrap.querySelector('label'):null;}return lab?lab.textContent.trim():(input.dataset&&input.dataset.activityId||'');}
-  function findActivityForEntry(i){var keys=activityKeywordsByIndex[i]||[];if(!keys.length)return null;var inputs=document.querySelectorAll('.task');for(var k=0;k<keys.length;k++){var needle=normalizeActivityText(keys[k]);for(var j=0;j<inputs.length;j++){var lab=activityLabelFor(inputs[j]);if(normalizeActivityText(lab).indexOf(needle)>=0)return{input:inputs[j],label:lab.replace(/\s+/g,' ').trim()};}}return null;}
+  function findActivityForEntry(i){var keys=activityKeywordsByIndex[i]||[];var e=entries[i]||{};var cat=normalizeActivityText((e.category||'')+' '+(e.title||''));if(!keys.length){if(/اخلاق|مسئولیت|نیکی|کمک|خیر/.test(cat))keys=['کمک به والدین','صدقه'];else if(/قناعت|مصرف|اعتدال|اسراف/.test(cat))keys=['اسراف'];else if(/زبان|روابط|آبرو|سخن|گفتار/.test(cat))keys=['غیبت','دروغ'];else if(/عبادت|دعا|ایمان|خدا/.test(cat))keys=['دعای عهد','نماز'];else if(/دانش|خرد|یادگیری|مطالعه/.test(cat))keys=['مطالعه','قرائت قرآن'];else if(/صبر|پایداری|خشم/.test(cat))keys=['تأخیر در نماز'];}if(!keys.length)return null;var inputs=document.querySelectorAll('.task');for(var k=0;k<keys.length;k++){var needle=normalizeActivityText(keys[k]);for(var j=0;j<inputs.length;j++){var lab=activityLabelFor(inputs[j]);if(normalizeActivityText(lab).indexOf(needle)>=0)return{input:inputs[j],label:lab.replace(/\s+/g,' ').trim()};}}return null;}
   function selectActivityForEntry(i){var found=findActivityForEntry(i);if(!found)return null;if(!found.input.checked){found.input.checked=true;try{found.input.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}try{if(typeof updateProgress==='function')updateProgress();}catch(e){}return found;}
   function markEntryDone(i){var x=read();x[dayKey()]=x[dayKey()]||{};x[dayKey()][i]=true;return write(x);}
   function doneStatusText(found){return found?('عمل شد ✓ فعالیت «'+found.label+'» در فهرست فعالیت‌های امروز انتخاب شد؛ برای ثبت نهایی دکمهٔ «ثبت فعالیت‌های امروز» را بزنید. انتخاب دوباره، فعالیت تکراری ثبت نمی‌کند.'):'عمل شد ✓ انجام تمرین روی همین دستگاه ثبت شد. برای این تمرین فعالیت متناظری در فهرست فعلی امروز نیست؛ در صورت تمایل فعالیت مرتبط را خودتان در فهرست انتخاب کنید.';}
@@ -1697,8 +1699,9 @@ document.getElementById('today').textContent =
   function updateDaily(){var done=statusFor(dailyIndex);document.getElementById('nbDoneBtn').textContent=done?'عمل کردم ✓':'عمل کردم';document.getElementById('nbDailyStatus').textContent=done?'آفرین! تمرین امروز انجام شد. اگر فعالیت متناظر دارد، در فهرست فعالیت‌های امروز انتخاب شده است و با دکمهٔ «ثبت فعالیت‌های امروز» ثبت نهایی می‌شود.':'پس از انجام تمرین، دکمهٔ «عمل کردم» را بزن.';}
   document.getElementById('nbDoneBtn').addEventListener('click',function(){if(!markEntryDone(dailyIndex)){document.getElementById('nbDailyStatus').textContent='ذخیره‌سازی در این مرورگر در دسترس نیست.';return;}var found=selectActivityForEntry(dailyIndex);updateDaily();document.getElementById('nbDailyStatus').textContent=doneStatusText(found);});
   document.getElementById('nbShareBtn').addEventListener('click',function(){var t='حکمت روز از نهج‌البلاغه\n'+daily.arabic+'\n'+daily.translation+'\n'+daily.source+'\n\n'+daily.exercise; if(navigator.share){navigator.share({title:'حکمت روز',text:t}).catch(function(){});}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){document.getElementById('nbDailyStatus').textContent='متن حکمت کپی شد؛ می‌توانی آن را در ایتا بفرستی.';}).catch(function(){document.getElementById('nbDailyStatus').textContent='امکان کپی خودکار فراهم نشد.';});}else{document.getElementById('nbDailyStatus').textContent='اشتراک‌گذاری در این مرورگر پشتیبانی نمی‌شود.';}});
-  var topics=document.getElementById('nbTopics');
-  entries.forEach(function(e,i){var b=document.createElement('button');b.type='button';b.className='nb-topic';b.innerHTML='<strong>'+esc(e.title)+'</strong><span>'+esc(e.category)+'</span>';b.addEventListener('click',function(){showDetail(i);});topics.appendChild(b);});
+  var topicSelect=document.getElementById('nbTopicSelect');
+  entries.forEach(function(e,i){var o=document.createElement('option');o.value=String(i);o.textContent=e.title+' — '+e.category;topicSelect.appendChild(o);});
+  topicSelect.addEventListener('change',function(){if(this.value!=='')showDetail(parseInt(this.value,10));else{document.getElementById('nbDetail').classList.remove('is-open');}});
   function showDetail(i){currentIndex=i;var e=entries[i],box=document.getElementById('nbDetail');box.innerHTML='<p class="nb-label">'+esc(e.category)+'</p><h4 style="margin:0;text-align:center;color:#355b3c">'+esc(e.title)+'</h4><p class="nb-arabic" lang="ar">'+esc(e.arabic)+'</p><p class="nb-translation">«'+esc(e.translation)+'»</p><p class="nb-source">'+esc(e.source)+'</p><p style="line-height:1.9">'+esc(e.explain)+'</p><div class="nb-exercise"><strong>تمرین پیشنهادی:</strong><div>'+esc(e.exercise)+'</div></div><div class="nb-actions"><button type="button" id="nbDetailDone">'+(statusFor(i)?'عمل کردم ✓':'عمل کردم')+'</button><button type="button" id="nbDetailShare" class="nb-secondary">اشتراک این مطلب</button></div><p id="nbDetailStatus" class="nb-status" role="status"></p>';
     box.classList.add('is-open');
     document.getElementById('nbDetailDone').addEventListener('click',function(){if(!markEntryDone(i)){document.getElementById('nbDetailStatus').textContent='ذخیره‌سازی در این مرورگر در دسترس نیست.';return;}var found=selectActivityForEntry(i);this.textContent='عمل کردم ✓';document.getElementById('nbDetailStatus').textContent=doneStatusText(found);});
