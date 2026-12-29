@@ -260,6 +260,7 @@ footer{
 .share-export-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .share-export-actions button{font-size:13px;padding:11px}
 @media print{body *{visibility:hidden!important}#myReportsPanel,#myReportsPanel *{visibility:visible!important}#myReportsPanel{position:absolute!important;inset:0!important;width:100%!important;max-width:none!important;box-shadow:none!important;border:0!important}#myReportsPanel .report-filter-accordion,#myReportsPanel .share-export-actions{display:none!important}#myReportsPanel .report-day{break-inside:avoid}}
+.devotional-read-btn{display:inline-block;margin:10px 6px 4px 0;padding:8px 16px;border:0;border-radius:10px;background:#28784b;color:#fff;font:inherit;cursor:pointer}.devotional-read-btn.is-read{background:#e2efe5;color:#205b38}.devotional-item>a{display:inline-block;margin:8px 0;color:#176b43;text-decoration:underline}.devotional-read-status{display:inline-block;margin:4px;color:#28784b}
 </style>
 <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -377,9 +378,27 @@ footer{
       <button type="button" class="ds-tap" id="dhikrTap">ذکر را شمردم</button>
       <button type="button" id="dhikrReset" style="background:#68776c">از اول</button>
       <div class="track" style="margin-top:10px"><div class="fill" id="dhikrFill"></div></div>
-      <details style="margin-top:12px"><summary>سورهٔ فتح (۴۸)</summary><p>سورهٔ فتح، ۲۹ آیه دارد. برای نمایش متن کامل عربی، ترجمه و قرائت، از متن کامل قرآن استفاده کن.</p><p><a href="https://quran.com/fa/al-fath" target="_blank" rel="noopener">مشاهدهٔ متن کامل سورهٔ فتح</a></p></details>
-      <details><summary>دعای توسل</summary><p>دعای توسل، نیایشی برای توسل به پیامبر اکرم (ص) و اهل‌بیت (ع) و درخواست شفاعت و حاجت از خداوند است.</p><p><a href="https://shaheedmudassir.com/fa/library/tawassul" target="_blank" rel="noopener">مشاهدهٔ متن کامل دعای توسل</a></p></details>
-      <details><summary>دعای چهاردهم صحیفهٔ سجادیه</summary><p>نیایش امام سجاد (ع) هنگام رسیدن ستم یا ناخوشایندی از سوی ستمگران؛ با محور دادخواهی، پناه‌بردن به خدا و طلب یاری و شکیبایی.</p><p><a href="https://sufism.ir/library-files/hazrate-sajjad/fa/sahifeh-sajjadiyeh-fa.pdf#page=38" target="_blank" rel="noopener">مطالعهٔ متن دعای چهاردهم در صحیفهٔ سجادیه</a></p></details>
+      <details class="devotional-item" style="margin-top:12px" data-devotional="fath">
+        <summary>سورهٔ فتح (۴۸)</summary>
+        <p>متن سورهٔ فتح، ۲۹ آیه. برای مطالعه، نسخهٔ متنی سبک را باز کن.</p>
+        <a href="https://essiraj.com/fa/quran/hafs/48-al-fath/" target="_blank" rel="noopener">مطالعهٔ متن سورهٔ فتح</a>
+        <button type="button" class="devotional-read-btn" data-read-key="fath">خواندم</button>
+        <small class="devotional-read-status" aria-live="polite"></small>
+      </details>
+      <details class="devotional-item" data-devotional="tawassul">
+        <summary>دعای توسل</summary>
+        <p>متن کامل دعای توسل از مفاتیح‌الجنان؛ نسخهٔ متنی و بدون فایل PDF.</p>
+        <a href="https://sartitrha.ir/doa/tavassol" target="_blank" rel="noopener">مطالعهٔ متن دعای توسل</a>
+        <button type="button" class="devotional-read-btn" data-read-key="tawassul">خواندم</button>
+        <small class="devotional-read-status" aria-live="polite"></small>
+      </details>
+      <details class="devotional-item" data-devotional="sahifa14">
+        <summary>دعای چهاردهم صحیفهٔ سجادیه</summary>
+        <p>دعای امام سجاد (ع) در هنگام ستم‌دیدن؛ نسخهٔ متنی HTML و بدون PDF.</p>
+        <a href="https://atlaspress.news/%D8%AF%D8%B9%D8%A7%DB%8C-%DA%86%D9%87%D8%A7%D8%B1%D8%AF%D9%87%D9%85-%D8%B5%D8%AD%DB%8C%D9%81%D9%87-%D8%B3%D8%AC%D8%A7%D8%AF%DB%8C%D9%87/" target="_blank" rel="noopener">مطالعهٔ متن دعای چهاردهم</a>
+        <button type="button" class="devotional-read-btn" data-read-key="sahifa14">خواندم</button>
+        <small class="devotional-read-status" aria-live="polite"></small>
+      </details>
     </details>
 
 
@@ -1528,6 +1547,26 @@ document.getElementById('today').textContent =
   // Try gentle autoplay; browsers may require a user gesture.
   var waitingAudio=document.getElementById('noayeEntezarAudio');
   if(waitingAudio){var playAttempt=waitingAudio.play();if(playAttempt&&typeof playAttempt.catch==='function'){playAttempt.catch(function(){var msg=document.getElementById('noayeAutoplayStatus');if(msg)msg.textContent='برای پخش نوای انتظار، دکمهٔ پخش را لمس کن؛ مرورگر پخش خودکار را محدود کرده است.';});}}
+  // Keep devotional reading marks on this device.
+  document.querySelectorAll('.devotional-read-btn').forEach(function(btn){
+    var key='mahdiyaran-read-'+btn.dataset.readKey;
+    var status=btn.parentElement.querySelector('.devotional-read-status');
+    function paint(){var done=localStorage.getItem(key)==='1';btn.classList.toggle('is-read',done);btn.textContent=done?'خواندم ✓':'خواندم';if(status)status.textContent=done?'برای امروز علامت‌گذاری شد.':'';}
+    btn.addEventListener('click',function(){localStorage.setItem(key,localStorage.getItem(key)==='1'?'0':'1');paint();});
+    paint();
+  });
+  // Try autoplay quietly; if blocked, start on the first genuine user gesture.
+  var waitingAudio=document.getElementById('noayeEntezarAudio');
+  if(waitingAudio){
+    waitingAudio.volume=0.18;
+    var startWaitingAudio=function(){
+      if(!waitingAudio.paused)return;
+      var p=waitingAudio.play();
+      if(p&&p.catch)p.catch(function(){var msg=document.getElementById('noayeAutoplayStatus');if(msg)msg.textContent='برای شنیدن نوای انتظار، دکمهٔ پخش را لمس کن.';});
+    };
+    startWaitingAudio();
+    ['pointerdown','touchstart','click','keydown'].forEach(function(ev){document.addEventListener(ev,startWaitingAudio,{once:true,passive:true});});
+  }
   // Tasbih
   var sel=document.getElementById('dhikrSelect'), countEl=document.getElementById('dhikrCount'),
       targetEl=document.getElementById('dhikrTarget'), fillEl=document.getElementById('dhikrFill');
