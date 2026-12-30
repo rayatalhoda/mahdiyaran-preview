@@ -1621,7 +1621,7 @@ document.getElementById('today').textContent =
   document.querySelectorAll('.devotional-read-btn').forEach(function(btn){
     var key='mahdiyaran-read-'+btn.dataset.readKey;
     var status=btn.parentElement.querySelector('.devotional-read-status');
-    function paint(){var done=localStorage.getItem(key)==='1';btn.classList.toggle('is-read',done);btn.textContent=done?'خواندم ✓':'خواندم';if(status)status.textContent=done?'برای امروز علامت‌گذاری شد.':'';}
+    function paint(){var done=localStorage.getItem(key)==='1';btn.classList.toggle('is-read',done);btn.textContent=done?'خواندم ✓':'خواندم';if(status)status.textContent=done?'علامت مطالعه روی همین دستگاه ذخیره شد؛ این نشان در گزارش حساب کاربری ثبت نمی‌شود.':'';}
     btn.addEventListener('click',function(){localStorage.setItem(key,localStorage.getItem(key)==='1'?'0':'1');paint();});
     paint();
   });
