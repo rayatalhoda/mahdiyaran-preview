@@ -1668,7 +1668,7 @@ document.getElementById('today').textContent =
    var auth=await supabaseClient.auth.getUser();
    if(auth.error || !auth.data || !auth.data.user){host.textContent='برای مشاهده سوابق، ابتدا از داخل ایتا وارد حساب خودت شو.';return;}
    var result=await supabaseClient.from('ethics_exercise_logs')
-     .select('topic_title,category,exercise_text,practice_date,completed_at')
+     .select('topic_key,topic_title,category,exercise_text,practice_date,completed_at')
      .eq('user_id',auth.data.user.id)
      .order('practice_date',{ascending:false})
      .order('completed_at',{ascending:false})
@@ -1680,7 +1680,7 @@ document.getElementById('today').textContent =
      var date=new Date(row.practice_date+'T00:00:00').toLocaleDateString('fa-IR');
      return '<article style="padding:12px;margin:9px 0;border:1px solid #dce8d8;border-radius:12px;background:#fff">'
        +'<strong style="color:#315b3b">'+esc(row.topic_title)+'</strong>'
-       +'<small style="display:block;color:#718071;margin:4px 0">'+date+' · '+(row.category==='vice'?'درمان رذیله':row.category==='virtue'?'تقویت فضیلت':'تمرین روزانه')+'</small>'
+       +'<small style="display:block;color:#718071;margin:4px 0">'+date+' · '+(String(row.topic_key||'').indexOf('daily-')===0?'تمرین روزانه':row.category==='vice'?'درمان رذیله':'تقویت فضیلت')+'</small>'
        +'<p style="margin:6px 0;line-height:1.9">'+esc(row.exercise_text)+'</p></article>';
    }).join('');
  }
