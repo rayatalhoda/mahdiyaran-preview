@@ -362,6 +362,12 @@ body.ethics-library-page #nahjLibrary{display:block!important;margin:18px 0;min-
   </div>
   <div class="nb-actions"><button type="button" id="openEthicsLibrary">ورود به کتابخانهٔ موضوعی اخلاق ←</button></div>
 </section>
+<section id="ethicsReportCard" class="progress" style="margin-top:14px;direction:rtl">
+  <h2 style="margin-top:0;color:#075c3c">گزارش تمرین‌های خودسازی</h2>
+  <p style="font-size:13px;line-height:1.9;color:#68776c">سوابق تمرین روزانه و تمرین‌های کتابخانه، فقط برای صاحب حساب نمایش داده می‌شود.</p>
+  <button type="button" id="openEthicsReport">مشاهده سوابق تمرین‌ها</button>
+  <div id="ethicsReportList" aria-live="polite" style="margin-top:12px"></div>
+</section>
 <section id="nahjLibrary" aria-label="کتابخانه خودسازی و درمان اخلاق">
   <p class="nb-kicker">شناخت یک خصلت؛ تمرین یک تغییر</p>
   <h2 class="nb-title">🌱 کتابخانهٔ خودسازی و درمان اخلاق</h2>
@@ -373,7 +379,7 @@ body.ethics-library-page #nahjLibrary{display:block!important;margin:18px 0;min-
   <select id="nbTopicSelect" aria-label="انتخاب ویژگی اخلاقی" style="width:100%;margin-top:10px;padding:12px;border:1px solid #b8cdbb;border-radius:12px;background:#fff;color:#294a32;font:inherit"><option value="">انتخاب ویژگی…</option></select>
   <div id="nbDetail" class="nb-detail" aria-live="polite"></div>
   <p class="nb-note">یادداشت منابع: مطالب این کتابخانه خلاصه و برداشت آموزشی‌اند، نه نقل‌قول مستقیم. برای مطالعهٔ بیشتر به نهج‌البلاغه (حکمت‌ها، خطبه‌ها و نامه‌ها) و معراج‌السعادة، مباحث مربوط به اخلاق و تهذیب نفس مراجعه کن. شماره و محل دقیق هر شاهد متنی باید پیش از افزودن به نسخه نهایی با چاپ مبنا مقابله شود.</p>
-  <p class="nb-note">ثبت تمرین در این نسخهٔ آزمایشی فعلاً فقط روی همین دستگاه و مرورگر ذخیره می‌شود و هنوز وارد گزارش شخصی حساب ایتا نمی‌شود.</p>
+  <p class="nb-note">تمرین‌های روزانه و موضوعی پس از ورود به حساب ایتا در سوابق شخصی شما ثبت می‌شوند و از بخش گزارش تمرین‌های خودسازی قابل مشاهده‌اند.</p>
   <div class="nb-actions"><button type="button" id="backFromEthicsLibrary" class="nb-secondary">← بازگشت به صفحهٔ اصلی</button></div>
 </section>
 
@@ -1735,9 +1741,42 @@ document.getElementById('today').textContent =
    var topicButton=document.getElementById('ethicalDone');
    if(topicButton && select.value && done(select.value)){topicButton.textContent='انجام شد ✓';var status=document.getElementById('ethicalStatus');if(status)status.textContent='این تمرین امروز در حساب شما ثبت شده است.';}
  }
+ async function loadEthicsReport(){
+   var host=document.getElementById('ethicsReportList');
+   host.textContent='در حال دریافت سوابق…';
+   if(!supabaseClient){host.textContent='اتصال پایگاه داده برقرار نیست.';return;}
+   var auth=await supabaseClient.auth.getUser();
+   if(auth.error || !auth.data || !auth.data.user){host.textContent='برای مشاهده سوابق، ابتدا از داخل ایتا وارد حساب خودت شو.';return;}
+   var result=await supabaseClient.from('ethics_exercise_logs')
+     .select('topic_title,category,exercise_text,practice_date,completed_at')
+     .eq('user_id',auth.data.user.id)
+     .order('practice_date',{ascending:false})
+     .order('completed_at',{ascending:false})
+     .limit(100);
+   if(result.error){console.error('ethics report failed',result.error);host.textContent='دریافت گزارش انجام نشد؛ لطفاً دوباره تلاش کن.';return;}
+   var rows=result.data||[];
+   if(!rows.length){host.textContent='هنوز تمرینی ثبت نکرده‌ای. با انجام اولین تمرین، سوابق اینجا نمایش داده می‌شود.';return;}
+   host.innerHTML=rows.map(function(row){
+     var date=new Date(row.practice_date+'T00:00:00').toLocaleDateString('fa-IR');
+     return '<article style="padding:12px;margin:9px 0;border:1px solid #dce8d8;border-radius:12px;background:#fff">'
+       +'<strong style="color:#315b3b">'+esc(row.topic_title)+'</strong>'
+       +'<small style="display:block;color:#718071;margin:4px 0">'+date+' · '+(row.category==='vice'?'درمان رذیله':row.category==='virtue'?'تقویت فضیلت':'تمرین روزانه')+'</small>'
+       +'<p style="margin:6px 0;line-height:1.9">'+esc(row.exercise_text)+'</p></article>';
+   }).join('');
+ }
  window.refreshEthicsToday=refreshToday;
  var type=document.getElementById('ethicTypeSelect'), select=document.getElementById('nbTopicSelect'), detail=document.getElementById('nbDetail');
- var dailyIndex=Math.floor(Date.now()/86400000)%entries.length, daily=entries[dailyIndex];
+var dailyExercises=[
+  {title:'مکث پیش از پاسخ',exercise:'امروز در یک گفت‌وگوی حساس، پیش از پاسخ‌دادن سه نفس آرام بکش و بعد با احترام و روشنی حرفت را بیان کن.',recognition:'تمرین امروز بر سنجیده‌گویی و مهار واکنش فوری تمرکز دارد.',source:'تمرین کاربردی روزانه؛ برگرفته از آموزه‌های اخلاقی بردباری و حلم.'},
+  {title:'یک کار خیر بی‌نام',exercise:'امروز یک کار خیر کوچک انجام بده، بی‌آنکه آن را برای دیگران بازگو کنی یا منتظر تشکر بمانی.',recognition:'تمرین امروز بر اخلاص و نیکی بی‌چشم‌داشت تمرکز دارد.',source:'تمرین کاربردی روزانه؛ با الهام از آموزه‌های اخلاص و احسان.'},
+  {title:'گوش‌دادن با احترام',exercise:'امروز هنگام صحبت یک نفر، حرفش را قطع نکن؛ ابتدا کامل گوش بده و سپس پاسخ بده.',recognition:'تمرین امروز بر احترام، حلم و خوش‌رفتاری تمرکز دارد.',source:'تمرین کاربردی روزانه؛ با الهام از آموزه‌های اخلاقی معاشرت.'},
+  {title:'پرهیز از قضاوت شتاب‌زده',exercise:'امروز اگر از رفتار کسی ناراحت شدی، پیش از قضاوت یک توضیح احتمالی دیگر برای رفتارش در نظر بگیر.',recognition:'تمرین امروز بر انصاف و حسن‌ظن تمرکز دارد.',source:'تمرین کاربردی روزانه؛ با الهام از آموزه‌های انصاف و عدالت.'},
+  {title:'قدردانی روشن',exercise:'امروز از یک نفر بابت کار مشخصی که انجام داده، صادقانه و مستقیم تشکر کن.',recognition:'تمرین امروز بر شکرگزاری و دیدن خوبی دیگران تمرکز دارد.',source:'تمرین کاربردی روزانه؛ با الهام از آموزه‌های شکر و سپاس.'},
+  {title:'پذیرش یک اشتباه',exercise:'اگر امروز خطایی از تو سر زد، بدون توجیه آن را بپذیر و برای جبرانش یک قدم عملی بردار.',recognition:'تمرین امروز بر صداقت و مسئولیت‌پذیری تمرکز دارد.',source:'تمرین کاربردی روزانه؛ با الهام از آموزه‌های صدق و امانت‌داری.'},
+  {title:'مهربانی در عمل',exercise:'امروز یک نیاز کوچک اطرافیانت را ببین و در حد توان، بی‌منت برای برطرف‌کردنش اقدام کن.',recognition:'تمرین امروز بر خیرخواهی و مهربانی تمرکز دارد.',source:'تمرین کاربردی روزانه؛ با الهام از آموزه‌های رحمت و یاری‌رسانی.'}
+];
+ var dailyIndex=Math.floor(Date.now()/86400000)%dailyExercises.length;
+ var daily=Object.assign({slug:'daily-'+day(),type:'virtue',category:'تمرین روزانه'},dailyExercises[dailyIndex]);
  function syncDailyCard(){var card=document.querySelector('.nb-daily');if(card)card.hidden=false;}
  function share(e,statusId){var t=e.title+'\n'+e.category+'\n\nنشانه‌ها: '+e.recognition+'\nراهکار: '+e.guidance+'\nتمرین: '+e.exercise+'\n\n'+e.source;var status=document.getElementById(statusId);if(navigator.share){navigator.share({title:e.title,text:t}).catch(function(){});}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){status.textContent='متن برای اشتراک کپی شد.';}).catch(function(){status.textContent='کپی خودکار در دسترس نیست.';});}else status.textContent='اشتراک‌گذاری در این مرورگر پشتیبانی نمی‌شود.';}
  function fillDaily(){document.getElementById('nbDailyTitle').textContent=daily.title+' — '+(daily.type==='vice'?'درمان رذیله':'تقویت فضیلت');document.getElementById('nbDailyTranslation').textContent=daily.recognition;document.getElementById('nbDailySource').textContent=daily.source;document.getElementById('nbDailyExercise').textContent=daily.exercise;var b=document.getElementById('nbDoneBtn'),st=document.getElementById('nbDailyStatus');b.textContent=done(daily.slug)?'انجام شد ✓':'این تمرین را انجام دادم';st.textContent=done(daily.slug)?'این تمرین امروز در حساب شما ثبت شده است.':'برای ثبت تمرین، ابتدا از داخل ایتا وارد شوید.';b.addEventListener('click',async function(){b.disabled=true;st.textContent='در حال ثبت تمرین…';var result=await save(daily);b.disabled=false;if(!result.ok){st.textContent=result.message;return;}b.textContent='انجام شد ✓';st.textContent='تمرین با موفقیت در حساب شما ثبت شد.';});document.getElementById('nbShareBtn').addEventListener('click',function(){share(daily,'nbDailyStatus');});}
@@ -1745,6 +1784,7 @@ document.getElementById('today').textContent =
  function show(e){detail.innerHTML='<p class="nb-label">'+esc(e.category)+'</p><h4 style="margin:0;text-align:center;color:#355b3c">'+esc(e.title)+'</h4><h5>نشانه‌هایی که می‌توان بررسی کرد</h5><p>'+esc(e.recognition)+'</p><h5>ریشه‌های احتمالی</h5><p>'+esc(e.roots)+'</p><h5>راهکارهای اصلاح و تقویت</h5><p>'+esc(e.guidance)+'</p><p class="nb-source">'+esc(e.source)+'</p><p class="nb-note">تمرین روزانهٔ امروز در کادر بالای کتابخانه نمایش داده می‌شود.</p><div class="nb-actions"><button type="button" class="nb-secondary" id="ethicalShare">اشتراک موضوع</button></div>';detail.classList.add('is-open');document.getElementById('ethicalShare').addEventListener('click',function(){share(e,'ethicalStatus');});}
  type.addEventListener('change',function(){fillTopics();syncDailyCard();});select.addEventListener('change',function(){var e=entries.find(function(x){return x.slug===select.value;});if(e)show(e);else{detail.classList.remove('is-open');detail.innerHTML='';}syncDailyCard();});
  fillDaily();fillTopics();syncDailyCard();
+ document.getElementById('openEthicsReport').addEventListener('click',function(){loadEthicsReport().catch(function(e){console.error(e);document.getElementById('ethicsReportList').textContent='خطا در دریافت گزارش.';});});
   function openEthicsLibraryPage(){document.body.classList.remove('ethics-library-home');document.body.classList.add('ethics-library-page');history.pushState({ethicsLibraryPage:true},'', '#ethics-library');window.scrollTo(0,0);}
   function returnFromEthicsLibraryPage(){if(history.state&&history.state.ethicsLibraryPage){history.back();}else{document.body.classList.remove('ethics-library-page');document.body.classList.add('ethics-library-home');if(location.hash==='#ethics-library')history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0);}}
   document.getElementById('openEthicsLibrary').addEventListener('click',openEthicsLibraryPage);
