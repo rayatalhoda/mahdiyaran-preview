@@ -1796,7 +1796,7 @@ document.getElementById('today').textContent =
    completedToday[entry.slug]=true;
    return {ok:true};
  }
- async function refreshToday(){
+ async async function refreshToday(){
    if(!supabaseClient)return;
    var auth=await supabaseClient.auth.getUser();
    if(auth.error || !auth.data || !auth.data.user)return;
