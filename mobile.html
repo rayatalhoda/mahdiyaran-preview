@@ -261,6 +261,17 @@ footer{
 .share-export-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .share-export-actions button{font-size:13px;padding:11px}
 @media print{body *{visibility:hidden!important}#myReportsPanel,#myReportsPanel *{visibility:visible!important}#myReportsPanel{position:absolute!important;inset:0!important;width:100%!important;max-width:none!important;box-shadow:none!important;border:0!important}#myReportsPanel .report-filter-accordion,#myReportsPanel .share-export-actions{display:none!important}#myReportsPanel .report-day{break-inside:avoid}}
+
+.return-reminder-card{margin:14px 0 4px;padding:13px 14px;border:1px solid #d9e7d9;border-radius:13px;background:#f7faf5;color:#31543b}
+.return-reminder-card>strong{display:block;font-size:.96rem}
+.return-reminder-card>p{margin:6px 0;font-size:.83rem;line-height:1.8}
+.return-reminder-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}
+.return-reminder-controls label{font-size:.83rem;font-weight:700}
+.return-reminder-controls input{min-height:38px;padding:5px 9px;border:1px solid #cbd9cb;border-radius:8px;background:#fff;color:#243b2c;font:inherit}
+.return-reminder-controls button{min-height:38px;padding:6px 13px;border:0;border-radius:8px;background:#356b48;color:#fff;font:inherit;font-size:.82rem;font-weight:700}
+.return-reminder-status{color:#526b57}
+.return-reminder-dismiss{margin-top:5px;min-height:34px;padding:5px 12px;border:1px solid #cbd9cb;border-radius:8px;background:#fff;color:#31543b;font:inherit;font-size:.8rem}
+
 </style>
 <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -420,6 +431,18 @@ footer{
 <button aria-label="اشتراک تمرین امروز" class="nb-secondary" id="nbShareBtn" type="button">اشتراک تمرین امروز</button>
 </div>
 <p aria-live="polite" class="nb-status" id="nbDailyStatus" role="status"></p>
+<div class="return-reminder-card" id="returnReminderCard">
+  <strong>یادآور آرامِ تمرین</strong>
+  <p>اگر دوست داری، ساعت دلخواهت را تنظیم کن تا هنگام باز کردن دوبارهٔ برنامک، بعد از آن ساعت یادآوری کوتاهی ببینی.</p>
+  <div class="return-reminder-controls">
+    <label for="returnReminderTime">ساعت یادآوری</label>
+    <input id="returnReminderTime" type="time" value="20:00" aria-label="ساعت یادآوری تمرین">
+    <button id="saveReturnReminder" type="button">ذخیره ساعت</button>
+  </div>
+  <p id="returnReminderStatus" class="return-reminder-status" role="status" aria-live="polite">یادآوری فقط هنگام باز کردن برنامک بررسی می‌شود؛ اعلان پس‌زمینه ارسال نمی‌شود.</p>
+  <button id="dismissReturnReminder" type="button" class="return-reminder-dismiss" hidden>فعلاً انجام شد</button>
+</div>
+
 <div class="nb-history-actions"><button class="nb-history-toggle" id="nbHistoryBtn" type="button">مشاهده سوابق تمرین‌ها</button></div>
 <div class="nb-history-panel" hidden="" id="nbHistoryPanel"></div>
 </div>
@@ -1819,5 +1842,49 @@ document.getElementById('today').textContent =
   }
 })();
 </script>
+<script id="return-reminder-behavior">
+(function(){
+  var timeInput=document.getElementById('returnReminderTime');
+  var saveButton=document.getElementById('saveReturnReminder');
+  var status=document.getElementById('returnReminderStatus');
+  var dismissButton=document.getElementById('dismissReturnReminder');
+  if(!timeInput||!saveButton||!status||!dismissButton||saveButton.dataset.bound==='true')return;
+  var settingsKey='mahdiyaran-return-reminder-v1';
+  var todayKey=function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  var validTime=function(value){return /^([01]\\d|2[0-3]):[0-5]\\d$/.test(value||'');};
+  var settings=null;
+  try{settings=JSON.parse(localStorage.getItem(settingsKey)||'null');}catch(e){}
+  if(settings&&validTime(settings.time))timeInput.value=settings.time;
+  function checkReminder(){
+    if(!settings||!settings.enabled||!validTime(settings.time))return;
+    var now=new Date(), current=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    if(current>=settings.time&&settings.dismissedDate!==todayKey()){
+      status.textContent='وقت یک قدم کوچک برای خودسازی است؛ اگر فرصت داری، تمرین امروز را ببین.';
+      dismissButton.hidden=false;
+    }else if(settings.dismissedDate===todayKey()){
+      status.textContent='یادآوری امروز انجام شد. خدا قوت!';
+      dismissButton.hidden=true;
+    }else{
+      status.textContent='ساعت یادآوری ذخیره شد. یادآوری هنگام باز کردن برنامک بررسی می‌شود.';
+      dismissButton.hidden=true;
+    }
+  }
+  saveButton.addEventListener('click',function(){
+    if(!validTime(timeInput.value)){status.textContent='لطفاً یک ساعت معتبر انتخاب کن.';return;}
+    settings={time:timeInput.value,enabled:true,dismissedDate:null};
+    try{localStorage.setItem(settingsKey,JSON.stringify(settings));status.textContent='ساعت یادآوری ذخیره شد.';dismissButton.hidden=true;}
+    catch(e){status.textContent='ذخیره تنظیم یادآوری در این مرورگر ممکن نیست.';}
+  });
+  dismissButton.addEventListener('click',function(){
+    if(!settings)return;
+    settings.dismissedDate=todayKey();
+    try{localStorage.setItem(settingsKey,JSON.stringify(settings));}catch(e){}
+    checkReminder();
+  });
+  saveButton.dataset.bound='true';
+  checkReminder();
+})();
+</script>
+
 </body>
 </html>
