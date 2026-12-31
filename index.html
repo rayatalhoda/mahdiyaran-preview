@@ -1451,6 +1451,48 @@ async function loadMyReports(){
     empty.textContent = 'در این بازه هنوز فعالیت یا تمرین ثبت‌شده‌ای وجود ندارد.';
     list.appendChild(empty); return;
   }
+  // Interactive Persian calendar: show recorded days and the selected day's entries.
+  const sortedDates = [...grouped.keys()].sort((a,b) => a.localeCompare(b));
+  const anchorDate = period === 'month' ? (document.getElementById('reportMonthYear').value + '-' + String(document.getElementById('reportMonthNumber').value).padStart(2,'0') + '-01') : (sortedDates[sortedDates.length - 1] || todayISO);
+  const anchorParts = getPersianParts(anchorDate);
+  const calendar = document.createElement('section');
+  calendar.className = 'report-calendar';
+  calendar.setAttribute('aria-label','تقویم سوابق فعالیت‌ها');
+  const head = document.createElement('div'); head.className = 'report-calendar-head';
+  const monthTitle = document.createElement('strong'); monthTitle.textContent = persianMonthNames[anchorParts.month - 1] + ' ' + anchorParts.year;
+  const hint = document.createElement('span'); hint.style.cssText = 'font-size:11px;color:#68776c'; hint.textContent = 'روزهای سبز: دارای ثبت';
+  head.append(monthTitle,hint); calendar.appendChild(head);
+  const grid = document.createElement('div'); grid.className = 'report-calendar-grid';
+  persianWeekDays.forEach(day => { const cell=document.createElement('span'); cell.textContent=day; grid.appendChild(cell); });
+  const firstISO = persianDateToISO(anchorParts.year + '/' + anchorParts.month + '/1');
+  const firstWeekday = new Date(firstISO + 'T12:00:00').getDay();
+  const offset = (firstWeekday + 1) % 7;
+  for(let i=0;i<offset;i++){ const blank=document.createElement('span'); blank.textContent=''; grid.appendChild(blank); }
+  const monthLength = persianMonthRange(anchorParts.year + '/' + anchorParts.month);
+  const daysInMonth = getPersianParts(monthLength.to).day;
+  const selectedISO = sortedDates[sortedDates.length - 1] || null;
+  const detail = document.createElement('div'); detail.className='report-items'; detail.style.cssText='margin-top:10px;background:#f7faf6;border-radius:9px;min-height:42px';
+  function showCalendarDay(iso){
+    detail.replaceChildren();
+    const entries=grouped.get(iso)||[];
+    const heading=document.createElement('strong'); heading.textContent=formatPersianDate(iso); detail.appendChild(heading);
+    if(!entries.length){const empty=document.createElement('p');empty.textContent='برای این روز فعالیتی ثبت نشده است.';detail.appendChild(empty);return;}
+    entries.forEach((item,index)=>{const line=document.createElement('p');line.textContent=(index+1).toLocaleString('fa-IR')+'. '+(item.type==='exercise'?'تمرین اخلاق: ':'فعالیت: ')+item.title+(item.detail?' — '+item.detail:'');detail.appendChild(line);});
+  }
+  for(let day=1;day<=daysInMonth;day++){
+    const iso=persianDateToISO(anchorParts.year+'/'+anchorParts.month+'/'+day);
+    const entries=grouped.get(iso)||[];
+    const button=document.createElement('button'); button.type='button'; button.textContent=day.toLocaleString('fa-IR');
+    button.setAttribute('aria-label',formatPersianDate(iso)+(entries.length?'، '+entries.length+' ثبت':''));
+    if(entries.length){button.style.background='#dcefe2';button.style.color='#075c3c';button.style.fontWeight='bold';button.title=entries.length+' ثبت';}
+    if(iso===selectedISO) button.classList.add('selected');
+    button.addEventListener('click',()=>{grid.querySelectorAll('button').forEach(b=>b.classList.remove('selected'));button.classList.add('selected');showCalendarDay(iso);});
+    grid.appendChild(button);
+  }
+  calendar.append(grid,detail);
+  list.replaceChildren(calendar);
+  if(selectedISO) showCalendarDay(selectedISO); else { detail.textContent='در این ماه هنوز فعالیتی ثبت نشده است.'; }
+
   [...grouped.entries()].sort((a,b) => b[0].localeCompare(a[0])).forEach(([date, items]) => {
     const card = document.createElement('details'); card.className = 'report-day';
     const heading = document.createElement('summary'); heading.className = 'report-date';
