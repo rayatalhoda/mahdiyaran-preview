@@ -1848,24 +1848,54 @@ document.getElementById('today').textContent =
   async function renderExerciseHistory(){
     var panel=document.getElementById('nbHistoryPanel');if(!panel)return;
     panel.replaceChildren();
-    var heading=document.createElement('p');heading.className='nb-history-title';heading.textContent='سوابق تمرین‌های ثبت‌شده';panel.appendChild(heading);
+    var heading=document.createElement('p');heading.className='nb-history-title';heading.textContent='تقویم سوابق تمرین‌های ثبت‌شده';panel.appendChild(heading);
     await mergeCloudExerciseHistory();
     var data=read(),days=Object.keys(data||{}).filter(function(k){return data[k]&&typeof data[k]==='object';});
     function parseHistoryDate(day){var p=day.split('-');return new Date(Number(p[0]),Number(p[1])-1,Number(p[2]),12);}
-    days.sort(function(a,b){return parseHistoryDate(b).getTime()-parseHistoryDate(a).getTime();});
-    var count=0;
-    days.forEach(function(day){
-      var indexes=Object.keys(data[day]||{}).filter(function(i){return data[day][i]===true&&entries[Number(i)];});
-      if(!indexes.length)return;
-      count++;
-      var wrap=document.createElement('div');wrap.className='nb-history-day';
-      var date=document.createElement('strong');
-      try{date.textContent=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'long',day:'numeric'}).format(parseHistoryDate(day));}catch(e){date.textContent=day;}
-      var list=document.createElement('ul');
-      indexes.forEach(function(i){var li=document.createElement('li');li.textContent=entries[Number(i)].title;list.appendChild(li);});
-      wrap.append(date,list);panel.appendChild(wrap);
-    });
-    if(!count){var empty=document.createElement('p');empty.className='nb-history-empty';empty.textContent='هنوز تمرینی ثبت نشده است.';panel.appendChild(empty);}
+    function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+    var formatter=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'});
+    function persianParts(d){var out={};formatter.formatToParts(d).forEach(function(p){if(p.type==='year'||p.type==='month'||p.type==='day')out[p.type]=Number(p.value);});return out;}
+    function monthKey(d){var p=persianParts(d);return p.year+'/'+p.month;}
+    days.sort(function(a,b){return parseHistoryDate(a).getTime()-parseHistoryDate(b).getTime();});
+    var records=new Map();
+    days.forEach(function(day){var indexes=Object.keys(data[day]||{}).filter(function(i){return data[day][i]===true&&entries[Number(i)];});if(indexes.length)records.set(day,indexes.map(function(i){return entries[Number(i)].title;}));});
+    var recordedDays=[...records.keys()].sort();
+    if(!recordedDays.length){var empty=document.createElement('p');empty.className='nb-history-empty';empty.textContent='هنوز تمرینی ثبت نشده است.';panel.appendChild(empty);return;}
+    var anchor=parseHistoryDate(recordedDays[recordedDays.length-1]);
+    var selected=recordedDays[recordedDays.length-1];
+    var calendar=document.createElement('section');calendar.className='nb-history-calendar';
+    var head=document.createElement('div');head.className='nb-history-calendar-head';
+    var prev=document.createElement('button');prev.type='button';prev.textContent='ماه قبل';prev.className='nb-history-month-btn';
+    var title=document.createElement('strong');
+    var next=document.createElement('button');next.type='button';next.textContent='ماه بعد';next.className='nb-history-month-btn';
+    head.append(prev,title,next);calendar.appendChild(head);
+    var grid=document.createElement('div');grid.className='nb-history-calendar-grid';calendar.appendChild(grid);
+    var detail=document.createElement('div');detail.className='nb-history-calendar-detail';calendar.appendChild(detail);
+    function renderDayDetail(key){detail.replaceChildren();var date=parseHistoryDate(key);var label=document.createElement('strong');try{label.textContent=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'long',day:'numeric'}).format(date);}catch(e){label.textContent=key;}detail.appendChild(label);(records.get(key)||[]).forEach(function(name,i){var p=document.createElement('p');p.textContent=(i+1).toLocaleString('fa-IR')+'. '+name;detail.appendChild(p);});}
+    function renderMonth(){
+      grid.replaceChildren();
+      var parts=persianParts(anchor);title.textContent=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'long'}).format(anchor);
+      ['ش','ی','د','س','چ','پ','ج'].forEach(function(name){var cell=document.createElement('span');cell.textContent=name;grid.appendChild(cell);});
+      var first=new Date(anchor.getTime());first.setDate(1);
+      for(var back=0;back<40&&persianParts(first).day!==1;back++)first.setDate(first.getDate()-1);
+      var offset=(first.getDay()+1)%7;
+      for(var blank=0;blank<offset;blank++){var spacer=document.createElement('span');spacer.textContent='';grid.appendChild(spacer);}
+      var cursor=new Date(first.getTime());var guard=0;
+      while(monthKey(cursor)===parts.year+'/'+parts.month&&guard++<32){
+        var key=dateKey(cursor),button=document.createElement('button'),names=records.get(key)||[];
+        button.type='button';button.textContent=String(persianParts(cursor).day).toLocaleString('fa-IR');
+        if(names.length)button.classList.add('has-record');
+        if(key===selected)button.classList.add('selected');
+        button.setAttribute('aria-label',button.textContent+(names.length?'، '+names.length+' تمرین ثبت‌شده':'، بدون ثبت'));
+        button.addEventListener('click',function(k){return function(){selected=k;renderMonth();renderDayDetail(k);};}(key));
+        grid.appendChild(button);cursor.setDate(cursor.getDate()+1);
+      }
+      prev.disabled=monthKey(first)===monthKey(parseHistoryDate(recordedDays[0]));
+      next.disabled=monthKey(cursor)===monthKey(parseHistoryDate(recordedDays[recordedDays.length-1]));
+    }
+    prev.addEventListener('click',function(){anchor.setDate(1);anchor.setDate(anchor.getDate()-1);renderMonth();});
+    next.addEventListener('click',function(){anchor.setDate(1);anchor.setMonth(anchor.getMonth()+1);renderMonth();});
+    panel.appendChild(calendar);renderMonth();renderDayDetail(selected);
   }
 
   var topics=document.getElementById('nbTopics');
