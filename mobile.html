@@ -519,6 +519,14 @@ footer{
 <section class="activity-panel" id="myReportsPanel">
 <h3 class="section-title">گزارش فعالیت‌های من</h3>
 <p class="panel-intro">گزارش فقط برای حساب خودتان نمایش داده می‌شود.</p>
+<section class="personal-note-card" aria-labelledby="personalNoteTitle">
+<h4 id="personalNoteTitle">یک جمله از امروز من</h4>
+<p>یک نکته، تجربه یا تصمیم اخلاقی امروزت را بنویس؛ این یادداشت فقط روی همین دستگاه ذخیره می‌شود.</p>
+<textarea id="personalDailyNote" rows="3" maxlength="500" placeholder="امروز یاد گرفتم که…" aria-label="یادداشت شخصی امروز"></textarea>
+<div class="personal-note-actions"><button type="button" id="savePersonalDailyNote">ذخیره یادداشت</button><button type="button" id="clearPersonalDailyNote" class="personal-note-clear">پاک‌کردن</button></div>
+<p id="personalDailyNoteStatus" role="status" aria-live="polite"></p>
+</section>
+<div id="weeklyActivitySummary" class="weekly-activity-summary" aria-live="polite">خلاصه هفت روز اخیر پس از ورود و دریافت سوابق نمایش داده می‌شود.</div>
 <details class="report-filter-accordion">
 <summary>فیلتر و مرتب‌سازی سوابق</summary>
 <div class="report-filter-content">
@@ -1261,6 +1269,27 @@ async function loadMyReports(){
     list.textContent = 'برای مشاهده سوابق شخصی، ابتدا از داخل ایتا وارد شوید.';
     return;
   }
+  const noteDate = new Date();
+  const noteDateKey = noteDate.getFullYear()+'-'+String(noteDate.getMonth()+1).padStart(2,'0')+'-'+String(noteDate.getDate()).padStart(2,'0');
+  const noteStorageKey = 'mahdiyaran-daily-note-v1:'+userData.user.id+':'+noteDateKey;
+  const noteInput = document.getElementById('personalDailyNote');
+  const noteStatus = document.getElementById('personalDailyNoteStatus');
+  const noteSave = document.getElementById('savePersonalDailyNote');
+  const noteClear = document.getElementById('clearPersonalDailyNote');
+  if(noteInput && !noteInput.dataset.bound){
+    try { noteInput.value = localStorage.getItem(noteStorageKey) || ''; } catch(e) { noteInput.value=''; }
+    noteSave.addEventListener('click',function(){
+      try { localStorage.setItem(noteStorageKey,noteInput.value.trim()); noteStatus.textContent='یادداشت امروز روی همین دستگاه ذخیره شد.'; }
+      catch(e) { noteStatus.textContent='ذخیره یادداشت در این مرورگر ممکن نیست.'; }
+    });
+    noteClear.addEventListener('click',function(){
+      try { localStorage.removeItem(noteStorageKey); noteInput.value=''; noteStatus.textContent='یادداشت امروز پاک شد.'; }
+      catch(e) { noteStatus.textContent='پاک‌کردن یادداشت انجام نشد.'; }
+    });
+    noteInput.dataset.bound='true';
+  } else if(noteInput) {
+    try { noteInput.value = localStorage.getItem(noteStorageKey) || ''; } catch(e) {}
+  }
 
   const [activityResult, exerciseResult] = await Promise.all([
     supabaseClient.from('daily_logs').select('activity_id, activity_date').eq('user_id', userData.user.id).order('activity_date', { ascending: false }),
@@ -1273,9 +1302,19 @@ async function loadMyReports(){
   }
   if (exerciseResult.error) console.error('Load personal ethics exercise reports error:', exerciseResult.error);
 
+  const allLogs = activityResult.data || [];
+  const allExercises = exerciseResult.error ? [] : (exerciseResult.data || []);
+  const weekStart = new Date(); weekStart.setHours(0,0,0,0); weekStart.setDate(weekStart.getDate()-6);
+  const weekStartISO = weekStart.getFullYear()+'-'+String(weekStart.getMonth()+1).padStart(2,'0')+'-'+String(weekStart.getDate()).padStart(2,'0');
+  const today = new Date(); const todayISO = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  const weekLogs = allLogs.filter(row => row.activity_date >= weekStartISO && row.activity_date <= todayISO);
+  const weekExercises = allExercises.filter(row => String(row.practice_date || '').slice(0,10) >= weekStartISO && String(row.practice_date || '').slice(0,10) <= todayISO);
+  const weekDays = new Set(weekLogs.map(row=>row.activity_date).concat(weekExercises.map(row=>String(row.practice_date).slice(0,10)))).size;
+  const weekly = document.getElementById('weeklyActivitySummary');
+  if(weekly) weekly.textContent = 'خلاصه هفت روز اخیر: '+weekLogs.length.toLocaleString('fa-IR')+' فعالیت روزانه، '+weekExercises.length.toLocaleString('fa-IR')+' تمرین اخلاق، در '+weekDays.toLocaleString('fa-IR')+' روز.';
+  let logs = allLogs.slice();
+  let exercises = allExercises.slice();
   const period = document.getElementById('reportPeriod').value;
-  let logs = activityResult.data || [];
-  let exercises = exerciseResult.error ? [] : (exerciseResult.data || []);
   let label = 'همه سوابق';
   let inRange = date => true;
   if (period === 'month') {
@@ -1749,6 +1788,16 @@ document.getElementById('today').textContent =
 #dailyServices.daily-size-normal .ds-card p,#dailyServices.daily-size-normal .ds-card li{font-size:1em!important}
 #dailyServices.daily-size-large .ds-card p,#dailyServices.daily-size-large .ds-card li{font-size:1.2em!important;line-height:2!important}
 #helpPrivacyPanel{scroll-margin-top:16px}
+
+.personal-note-card{margin:12px 0;padding:13px;border:1px solid #dce8da;border-radius:13px;background:#fbfdf9}
+.personal-note-card h4{margin:0 0 5px;color:#315d40;font-size:14px}
+.personal-note-card p{font-size:12px;line-height:1.9;color:#647365;margin:4px 0 9px}
+.personal-note-card textarea{width:100%;box-sizing:border-box;resize:vertical;border:1px solid #cbdac8;border-radius:10px;padding:10px;font:inherit;font-size:13px;line-height:1.9;background:#fff;color:#243b2c}
+.personal-note-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.personal-note-actions button{width:auto;padding:8px 13px;font-size:12px}
+.personal-note-actions .personal-note-clear{background:#edf1ed;color:#526457}
+#personalDailyNoteStatus{min-height:1.3em;margin-bottom:0}
+.weekly-activity-summary{padding:11px 13px;margin:10px 0;border-radius:11px;background:#edf4ed;color:#315d40;font-size:12px;line-height:2}
 </style>
 <script id="v7-usability-behavior">
 (function(){
