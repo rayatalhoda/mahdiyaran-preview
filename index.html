@@ -1376,15 +1376,19 @@ async function loadMyReports(){
   list.textContent = 'در حال دریافت سوابق...';
   summary.replaceChildren();
   if (!supabaseClient) { list.textContent = 'اتصال به سامانه سوابق در دسترس نیست.'; return; }
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-  if (userError || !userData.user) {
-    list.textContent = 'برای مشاهده سوابق شخصی، ابتدا از داخل ایتا وارد شوید.';
+  // Prefer the locally persisted Supabase session created by the verified Eitaa login.
+  // getUser() makes an extra network request and can fail even while the verified session exists.
+  const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+  const currentUser = sessionData && sessionData.session ? sessionData.session.user : null;
+  if (sessionError || !currentUser) {
+    console.warn('Personal report session unavailable:', sessionError);
+    list.textContent = 'نشست ورود شما در دسترس نیست؛ یک‌بار از برنامک خارج و دوباره وارد شوید.';
     return;
   }
 
   const [activityResult, exerciseResult] = await Promise.all([
-    supabaseClient.from('daily_logs').select('activity_id, activity_date').eq('user_id', userData.user.id).order('activity_date', { ascending: false }),
-    supabaseClient.from('ethics_exercise_logs').select('topic_key, topic_title, exercise_text, practice_date').eq('user_id', userData.user.id).order('practice_date', { ascending: false })
+    supabaseClient.from('daily_logs').select('activity_id, activity_date').eq('user_id', currentUser.id).order('activity_date', { ascending: false }),
+    supabaseClient.from('ethics_exercise_logs').select('topic_key, topic_title, exercise_text, practice_date').eq('user_id', currentUser.id).order('practice_date', { ascending: false })
   ]);
   if (activityResult.error) {
     console.error('Load personal activity reports error:', activityResult.error);
