@@ -272,6 +272,23 @@ footer{
 .return-reminder-status{color:#526b57}
 .return-reminder-dismiss{margin-top:5px;min-height:34px;padding:5px 12px;border:1px solid #cbd9cb;border-radius:8px;background:#fff;color:#31543b;font:inherit;font-size:.8rem}
 
+.personal-report-calendar{margin:12px 0 16px;padding:13px;border:1px solid #d7e5d6;border-radius:16px;background:linear-gradient(145deg,#f8fbf7,#fffdf7);direction:rtl}
+.personal-report-calendar-title{margin:0;color:#28543a;font-size:1rem}
+.personal-report-calendar-hint{margin:5px 0 12px;color:#68786a;font-size:.78rem;line-height:1.8}
+.personal-report-weekdays,.personal-report-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.personal-report-weekdays{margin-bottom:6px;color:#718071;font-size:.75rem;font-weight:800}
+.personal-report-calendar-day{min-width:0;min-height:54px;padding:5px 1px;border:1px solid #e2e9df;border-radius:9px;background:#fff;color:#3d5142;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.personal-report-calendar-day strong{font-size:.9rem}
+.personal-report-calendar-day small{font-size:.58rem;color:#879187;white-space:nowrap}
+.personal-report-calendar-day.has-records{background:#e8f3e8;border:1px solid #8dbb91;color:#205b36}
+.personal-report-calendar-day.has-records small{color:#27643c;font-weight:800}
+.personal-report-calendar-day.is-selected{outline:2px solid #b4934d;outline-offset:1px;background:#fff7df}
+.calendar-blank{min-height:54px}
+.personal-report-calendar-detail{margin-top:11px;padding:10px 12px;border-radius:11px;background:#fff;border:1px solid #e0e8dc;color:#344b39;font-size:.84rem;line-height:1.9}
+.personal-report-calendar-detail>strong{display:block;color:#28543a;margin-bottom:5px}
+.personal-report-calendar-detail p{margin:4px 0;border-top:1px solid #edf1eb;padding-top:4px}
+@media(max-width:380px){.personal-report-calendar{padding:9px}.personal-report-calendar-grid,.personal-report-weekdays{gap:3px}.personal-report-calendar-day{min-height:48px}.personal-report-calendar-day small{font-size:.52rem}}
+
 </style>
 <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1388,6 +1405,35 @@ async function loadMyReports(){
   exercises.forEach(row => addItem(String(row.practice_date).slice(0,10), 'exercise', row.topic_title || 'تمرین کتابخانه اخلاق', row.exercise_text || ''));
 
   list.replaceChildren();
+  if (period === 'month') {
+    const calendar=document.createElement('section'); calendar.className='personal-report-calendar'; calendar.setAttribute('aria-label','تقویم سوابق ماهانه');
+    const title=document.createElement('h3'); title.className='personal-report-calendar-title'; title.textContent='تقویم فعالیت‌های ثبت‌شده';
+    const hint=document.createElement('p'); hint.className='personal-report-calendar-hint'; hint.textContent='روزهای دارای ثبت با نشان سبز مشخص‌اند؛ برای دیدن جزئیات، روی روز بزنید.';
+    const weekdays=document.createElement('div'); weekdays.className='personal-report-weekdays';
+    ['ش','ی','د','س','چ','پ','ج'].forEach(name=>{const el=document.createElement('span');el.textContent=name;weekdays.appendChild(el);});
+    const grid=document.createElement('div'); grid.className='personal-report-calendar-grid';
+    const firstDate=new Date(range.from+'T12:00:00Z'); const offset=(firstDate.getUTCDay()+1)%7;
+    for(let blank=0;blank<offset;blank++){const spacer=document.createElement('span');spacer.className='calendar-blank';grid.appendChild(spacer);}
+    const daysInMonth=Math.round((Date.parse(range.to+'T12:00:00Z')-Date.parse(range.from+'T12:00:00Z'))/86400000)+1;
+    const detail=document.createElement('div'); detail.className='personal-report-calendar-detail'; detail.setAttribute('aria-live','polite'); detail.textContent='برای مشاهده کارهای ثبت‌شده، یکی از روزهای تقویم را انتخاب کنید.';
+    for(let day=0;day<daysInMonth;day++){
+      const d=new Date(Date.parse(range.from+'T12:00:00Z')+day*86400000);
+      const iso=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
+      const dayItems=grouped.get(iso)||[]; const cell=document.createElement('button'); cell.type='button';
+      cell.className='personal-report-calendar-day'+(dayItems.length?' has-records':'');
+      cell.setAttribute('aria-label',formatPersianDate(iso)+(dayItems.length?'، '+dayItems.length+' ثبت':'، بدون ثبت'));
+      const number=document.createElement('strong'); number.textContent=String(getPersianParts(iso).day).toLocaleString('fa-IR'); cell.appendChild(number);
+      const count=document.createElement('small'); count.textContent=dayItems.length?dayItems.length.toLocaleString('fa-IR')+' ثبت':'—'; cell.appendChild(count);
+      cell.addEventListener('click',()=>{
+        grid.querySelectorAll('.is-selected').forEach(el=>el.classList.remove('is-selected')); cell.classList.add('is-selected'); detail.replaceChildren();
+        const heading=document.createElement('strong'); heading.textContent=formatPersianDate(iso); detail.appendChild(heading);
+        if(!dayItems.length){const p=document.createElement('p');p.textContent='برای این روز فعالیتی ثبت نشده است.';detail.appendChild(p);}
+        else dayItems.forEach((item,index)=>{const p=document.createElement('p');p.textContent=(index+1).toLocaleString('fa-IR')+' ـ '+(item.type==='exercise'?'تمرین اخلاق: ':'فعالیت: ')+item.title+(item.detail?' — '+item.detail:'');detail.appendChild(p);});
+      });
+      grid.appendChild(cell);
+    }
+    calendar.append(title,hint,weekdays,grid,detail); list.appendChild(calendar);
+  }
   if (!grouped.size) {
     const empty = document.createElement('p'); empty.className = 'report-empty';
     empty.textContent = 'در این بازه هنوز فعالیت یا تمرین ثبت‌شده‌ای وجود ندارد.';
