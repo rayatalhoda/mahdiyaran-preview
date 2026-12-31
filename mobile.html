@@ -272,6 +272,7 @@ footer{
 .return-reminder-status{color:#526b57}
 .return-reminder-dismiss{margin-top:5px;min-height:34px;padding:5px 12px;border:1px solid #cbd9cb;border-radius:8px;background:#fff;color:#31543b;font:inherit;font-size:.8rem}
 
+.personal-report-calendar-legend{display:flex;align-items:center;gap:7px;margin:0 0 9px;color:#647568;font-size:.72rem}.personal-report-calendar-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;background:#e8f3e8;border:1px solid #8dbb91}
 .personal-report-calendar{margin:12px 0 16px;padding:13px;border:1px solid #d7e5d6;border-radius:16px;background:linear-gradient(145deg,#f8fbf7,#fffdf7);direction:rtl}
 .personal-report-calendar-title{margin:0;color:#28543a;font-size:1rem}
 .personal-report-calendar-hint{margin:5px 0 12px;color:#68786a;font-size:.78rem;line-height:1.8}
@@ -1432,6 +1433,8 @@ async function loadMyReports(){
       });
       grid.appendChild(cell);
     }
+    const latestRecordedCell=[...grid.querySelectorAll('.personal-report-calendar-day.has-records')].pop();
+    if(latestRecordedCell) latestRecordedCell.click();
     calendar.append(title,hint,weekdays,grid,detail); list.appendChild(calendar);
   }
   if (!grouped.size) {
