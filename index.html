@@ -1450,15 +1450,12 @@ async function loadMyReports(){
   exercises.forEach(row => addItem(String(row.practice_date).slice(0,10), 'exercise', row.topic_title || 'تمرین کتابخانه اخلاق', row.exercise_text || ''));
 
   list.replaceChildren();
-  if (!grouped.size) {
-    const empty = document.createElement('p'); empty.className = 'report-empty';
-    empty.textContent = 'در این بازه هنوز فعالیت یا تمرین ثبت‌شده‌ای وجود ندارد.';
-    list.appendChild(empty); return;
-  }
-  // Interactive Persian calendar: show recorded days and the selected day's entries.
+  // Build the calendar even when the selected period has no records.
   const sortedDates = [...grouped.keys()].sort((a,b) => a.localeCompare(b));
-  const anchorDate = period === 'month' ? (document.getElementById('reportMonthYear').value + '-' + String(document.getElementById('reportMonthNumber').value).padStart(2,'0') + '-01') : (sortedDates[sortedDates.length - 1] || todayISO);
-  const anchorParts = getPersianParts(anchorDate);
+  const anchorParts = period === 'month'
+    ? { year: Number(document.getElementById('reportMonthYear').value), month: Number(document.getElementById('reportMonthNumber').value), day: 1 }
+    : getPersianParts(sortedDates[sortedDates.length - 1] || todayISO);
+  // Interactive Persian calendar: show recorded days and the selected day's entries.
   const calendar = document.createElement('section');
   calendar.className = 'report-calendar';
   calendar.setAttribute('aria-label','تقویم سوابق فعالیت‌ها');
@@ -1495,8 +1492,13 @@ async function loadMyReports(){
   }
   calendar.append(grid,detail);
   list.replaceChildren(calendar);
-  if(selectedISO) showCalendarDay(selectedISO); else { detail.textContent='در این ماه هنوز فعالیتی ثبت نشده است.'; }
+  if(selectedISO) showCalendarDay(selectedISO); else { detail.textContent='در این بازه هنوز فعالیتی ثبت نشده است.'; }
 
+  if (!grouped.size) {
+    const empty = document.createElement('p'); empty.className = 'report-empty';
+    empty.textContent = 'در این بازه هنوز فعالیت یا تمرین ثبت‌شده‌ای وجود ندارد.';
+    list.appendChild(empty);
+  }
   [...grouped.entries()].sort((a,b) => b[0].localeCompare(a[0])).forEach(([date, items]) => {
     const card = document.createElement('details'); card.className = 'report-day';
     const heading = document.createElement('summary'); heading.className = 'report-date';
