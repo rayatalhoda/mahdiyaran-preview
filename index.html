@@ -362,10 +362,10 @@ footer{
   <strong style="color:#315d40">از کجا شروع کنم؟</strong>
   <ol style="margin:6px 0 0;padding-right:22px"><li>تمرین امروز را بخوان و انجام بده.</li><li>انجام تمرین را ثبت کن.</li><li>برای کار بیشتر، موضوعی را در کتابخانهٔ اخلاق انتخاب کن.</li></ol>
 </section>
-<section id="nahjLibrary" aria-label="نهج‌البلاغه؛ چراغ زندگی">
+<section id="nahjLibrary" aria-label="کتابخانه اخلاق و نهج‌البلاغه">
     <p class="nb-kicker">یک دقیقه برای اندیشیدن؛ یک قدم برای عمل</p>
-    <h2 class="nb-title">📖 نهج‌البلاغه؛ چراغ زندگی</h2>
-    <p class="nb-intro">گزیده‌ای موضوعی از سخنان امیرالمؤمنین علی(ع)، همراه با برگردان روان و تمرین‌های کوچک روزانه. این بخش بدون نیاز به ورود قابل استفاده است.</p>
+    <h2 class="nb-title">📖 کتابخانه اخلاق و نهج‌البلاغه</h2>
+    <p class="nb-intro">گزیده‌ای موضوعی از سخنان امیرالمؤمنین علی(ع)، همراه با برگردان روان و تمرین‌های کوچک روزانه. مطالعه و تمرین‌های این کتابخانه بدون نیاز به ورود در دسترس است.</p>
 
     <div class="nb-daily" aria-live="polite">
       <p class="nb-label">✦ حکمت روز</p>
@@ -376,14 +376,14 @@ footer{
       <div class="nb-exercise"><strong>تمرین امروز:</strong><div id="nbDailyExercise"></div></div>
       <div class="nb-actions">
         <button type="button" id="nbDoneBtn">عمل کردم</button>
-        <button type="button" id="nbShareBtn" class="nb-secondary">اشتراک تمرین امروز</button>
+        <button type="button" id="nbShareBtn" class="nb-secondary" aria-label="اشتراک تمرین امروز">اشتراک تمرین امروز</button>
       </div>
       <p id="nbDailyStatus" class="nb-status" role="status" aria-live="polite"></p>
       <div class="nb-history-actions"><button type="button" id="nbHistoryBtn" class="nb-history-toggle">مشاهده سوابق تمرین‌ها</button></div>
       <div id="nbHistoryPanel" class="nb-history-panel" hidden></div>
     </div>
 
-    <h3 class="nb-subtitle">کتابخانهٔ موضوعی</h3>
+    <h3 class="nb-subtitle">موضوعات کتابخانه اخلاق</h3>
     <p class="nb-intro">موضوع موردنظرت را انتخاب کن تا متن، توضیح و یک تمرین کاربردی ببینی.</p>
     <label class="nb-search-label" for="nbTopicSearch">جست‌وجو در موضوعات</label>
     <input id="nbTopicSearch" class="nb-topic-search" type="search" placeholder="مثلاً صبر، غیبت، انصاف…" autocomplete="off" aria-controls="nbTopics">
@@ -479,6 +479,12 @@ footer{
 
   <section class="daily-services" id="dailyServices" aria-label="خدمات روزانهٔ برنامک">
     <h3 class="section-title">✦ خدمات روزانه؛ بدون نیاز به ورود</h3>
+    <div id="dailyTextSizeControls" class="daily-text-controls" role="group" aria-label="اندازه نوشته دعاها و اذکار">
+      <span>اندازه نوشته:</span>
+      <button type="button" data-daily-size="small" aria-pressed="false">کوچک</button>
+      <button type="button" data-daily-size="normal" aria-pressed="true">متوسط</button>
+      <button type="button" data-daily-size="large" aria-pressed="false">بزرگ</button>
+    </div>
 
     <div class="ds-card">
       <h3>اذکار و دعاهای روزانه</h3>
@@ -500,14 +506,15 @@ footer{
         </ul>
       </details>
     </div>
-<div class="ds-card">
-      <h3>ثبت آزمایشی در همین گوشی (بدون ورود و بدون اینترنت)</h3>
+<details class="ds-card ds-test-tools">
+      <summary>ابزار آزمایش (ویژه آزمایش‌کنندگان)</summary>
+      <h3>ثبت آزمایشی در همین گوشی (ویژه آزمایش‌کنندگان؛ بدون ورود و بدون اینترنت)</h3>
       <p>برای امتحان‌کردن چرخهٔ کامل برنامک، فعالیت‌های بخش «برنامهٔ روزانهٔ من» را انتخاب کنید و این دکمه را بزنید. نتیجه فقط روی همین گوشی ذخیره می‌شود؛ ثبت دائمی و همگام با حساب، پس از ورود با حساب ایتا انجام می‌شود.</p>
       <button type="button" class="ds-tap" id="localSaveBtn">ثبت آزمایشی انتخاب‌های فعلی</button>
       <p class="storage-note" id="localSaveStatus" role="status" aria-live="polite"></p>
       <div class="ds-history" id="localHistory"></div>
-      <button type="button" id="localClearBtn" style="background:#8b5147">پاک‌کردن ثبت‌های آزمایشی</button>
-    </div>
+      <button type="button" id="localClearBtn" class="test-clear">پاک‌کردن ثبت‌های آزمایشی</button>
+    </details>
     </section>
 
   <div class="ornamental-divider" aria-hidden="true"><span>✦</span></div>
@@ -593,10 +600,45 @@ footer{
       <ul>
         <li>برنامهٔ روزانهٔ خودسازی: انتخاب کارهای خوب امروز و ترک عادت‌های بد، با درصد پیشرفت.</li>
         <li>خدمات معنوی روزانه بدون ورود: آیهٔ روز، دعای فرج و سلامتی، اذکار و تسبیح دیجیتال.</li>
-        <li>گزارش شخصی و سوابق با ورود ایتا؛ پیام و اطلاعیهٔ هیئت؛ نسخهٔ آزمایشی محلی برای تست سریع.</li>
+        <li>گزارش شخصی و سوابق با ورود ایتا؛ پیام‌ها و اطلاعیه‌های هیئت؛ ابزار آزمایش جداگانه برای آزمایش‌کنندگان.</li>
       </ul>
     </details>
   </main>
+
+<section class="help-privacy" id="helpPrivacyPanel" aria-label="راهنما، حریم خصوصی و پشتیبانی">
+  <h2>راهنما، حریم خصوصی و پشتیبانی</h2>
+  <details>
+    <summary>راهنمای استفاده از برنامک</summary>
+    <ul>
+      <li>برای ورود امن، برنامک را از داخل ایتا باز کنید.</li>
+      <li>در بخش «انجام می‌دهم» و «ترک می‌کنم»، فعالیت‌های روزانه خود را انتخاب و ثبت کنید.</li>
+      <li>برای مشاهده سوابق، وارد بخش «سوابق من» شوید و گزارش کلی، ماهانه، سالانه یا بازه دلخواه را انتخاب کنید.</li>
+      <li>از بخش «پیام‌ها و اطلاعیه‌ها» اطلاعیه‌های هیئت را بخوانید و برای مدیر پیام خصوصی بفرستید.</li>
+      <li>امکانات مدیریت فعالیت‌ها و مشاهده آمار مدیریتی فقط برای حساب‌های دارای نقش مدیر فعال است.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>حریم خصوصی و نحوه استفاده از اطلاعات</summary>
+    <p>این برنامک برای ثبت فعالیت‌های روزانه اعضای هیئت رایةالهدی و ارائه گزارش شخصی طراحی شده است. برای ورود و ارائه خدمات، شناسه حساب ایتا و اطلاعات حساب کاربری مرتبط با آن در سامانه نگهداری می‌شود.</p>
+    <ul>
+      <li>فعالیت‌های ثبت‌شده و گزارش‌های روزانه هر عضو به‌صورت شخصی نمایش داده می‌شود و اعضای دیگر به آن دسترسی ندارند.</li>
+      <li>مدیر فقط آمار کلی و تجمیعی مشارکت را مشاهده می‌کند و به نام اعضا یا سوابق فردی فعالیت‌های آنان دسترسی ندارد.</li>
+      <li>پیام‌های ارسالی و دریافتی برای ارائه قابلیت پیام‌رسانی ذخیره می‌شوند. پیام خصوصی اعضا برای مدیران سامانه قابل دسترسی است.</li>
+      <li>اطلاعات فنی و حساب کاربری برای ارائه خدمات در پایگاه داده میزبانی‌شده توسط Supabase پردازش و نگهداری می‌شود.</li>
+      <li>اطلاعات اعضا برای اهداف خارج از اداره و بهبود خدمات این برنامک در اختیار دیگر اعضا قرار نمی‌گیرد.</li>
+      <li>برای پرسش درباره اطلاعات حساب یا درخواست بررسی و اصلاح آن، از راه‌های پشتیبانی زیر با هیئت تماس بگیرید.</li>
+    </ul>
+    <p>با استفاده از برنامک، کاربر آگاه است که اطلاعات لازم برای ورود، ثبت فعالیت‌ها و پیام‌ها مطابق توضیحات بالا پردازش می‌شود.</p>
+  </details>
+  <details>
+    <summary>پشتیبانی و ارتباط با هیئت</summary>
+    <p>برای راهنمایی، گزارش مشکل یا پیگیری درخواست‌ها با ما در ارتباط باشید:</p>
+    <div class="support-links">
+      <a href="https://eitaa.com/rayatalhoda" target="_blank" rel="noopener noreferrer">پشتیبانی رسمی هیئت: @rayatalhoda</a>
+      <a href="https://eitaa.com/musavi1440" target="_blank" rel="noopener noreferrer">ارتباط مستقیم با مدیر: @musavi1440</a>
+    </div>
+  </details>
+</section>
 
 <footer>
   هیئت رایةالهدی | برنامک یاران امام زمان (عج)
@@ -1507,40 +1549,7 @@ document.getElementById('today').textContent =
 
 </script>
 
-<section class="help-privacy" id="helpPrivacyPanel" aria-label="راهنما، حریم خصوصی و پشتیبانی">
-  <h2>راهنما، حریم خصوصی و پشتیبانی</h2>
-  <details>
-    <summary>راهنمای استفاده از برنامک</summary>
-    <ul>
-      <li>برای ورود امن، برنامک را از داخل ایتا باز کنید.</li>
-      <li>در بخش «انجام می‌دهم» و «ترک می‌کنم»، فعالیت‌های روزانه خود را انتخاب و ثبت کنید.</li>
-      <li>برای مشاهده سوابق، وارد بخش «سوابق من» شوید و گزارش کلی، ماهانه، سالانه یا بازه دلخواه را انتخاب کنید.</li>
-      <li>از بخش «پیام‌ها و اطلاعیه‌ها» اطلاعیه‌های هیئت را بخوانید و برای مدیر پیام خصوصی بفرستید.</li>
-      <li>امکانات مدیریت فعالیت‌ها و مشاهده آمار مدیریتی فقط برای حساب‌های دارای نقش مدیر فعال است.</li>
-    </ul>
-  </details>
-  <details>
-    <summary>حریم خصوصی و نحوه استفاده از اطلاعات</summary>
-    <p>این برنامک برای ثبت فعالیت‌های روزانه اعضای هیئت رایةالهدی و ارائه گزارش شخصی طراحی شده است. برای ورود و ارائه خدمات، شناسه حساب ایتا و اطلاعات حساب کاربری مرتبط با آن در سامانه نگهداری می‌شود.</p>
-    <ul>
-      <li>فعالیت‌های ثبت‌شده و گزارش‌های روزانه هر عضو به‌صورت شخصی نمایش داده می‌شود و اعضای دیگر به آن دسترسی ندارند.</li>
-      <li>مدیر فقط آمار کلی و تجمیعی مشارکت را مشاهده می‌کند و به نام اعضا یا سوابق فردی فعالیت‌های آنان دسترسی ندارد.</li>
-      <li>پیام‌های ارسالی و دریافتی برای ارائه قابلیت پیام‌رسانی ذخیره می‌شوند. پیام خصوصی اعضا برای مدیران سامانه قابل دسترسی است.</li>
-      <li>اطلاعات فنی و حساب کاربری برای ارائه خدمات در پایگاه داده میزبانی‌شده توسط Supabase پردازش و نگهداری می‌شود.</li>
-      <li>اطلاعات اعضا برای اهداف خارج از اداره و بهبود خدمات این برنامک در اختیار دیگر اعضا قرار نمی‌گیرد.</li>
-      <li>برای پرسش درباره اطلاعات حساب یا درخواست بررسی و اصلاح آن، از راه‌های پشتیبانی زیر با هیئت تماس بگیرید.</li>
-    </ul>
-    <p>با استفاده از برنامک، کاربر آگاه است که اطلاعات لازم برای ورود، ثبت فعالیت‌ها و پیام‌ها مطابق توضیحات بالا پردازش می‌شود.</p>
-  </details>
-  <details>
-    <summary>پشتیبانی و ارتباط با هیئت</summary>
-    <p>برای راهنمایی، گزارش مشکل یا پیگیری درخواست‌ها با ما در ارتباط باشید:</p>
-    <div class="support-links">
-      <a href="https://eitaa.com/rayatalhoda" target="_blank" rel="noopener noreferrer">پشتیبانی رسمی هیئت: @rayatalhoda</a>
-      <a href="https://eitaa.com/musavi1440" target="_blank" rel="noopener noreferrer">ارتباط مستقیم با مدیر: @musavi1440</a>
-    </div>
-  </details>
-</section>
+
 
 <script>window.__CF$cv$params={r:'a67a87d00f77b1c0',t:'MTc5Njg4NzY4Mg==',u:'01a25eda1fb776819a6de8f3e96d535d',ut:'CtQzH5txRNUFj6WEpWDB49k9504X6pVq1uoSuXcF5OnSFH8ilxi_mu7xsLPvezENZRzlh1LaU9Rae_Ztg3oaB-pEdOBs3TKVOhSfVI__yPjfUcJ0MwIz6zyckWKmxMBMuGUjgGbxvuUKQEFjvxMU15cgbdZjQZ2H4RFzNhvZO8X5ChsXodvbL1jRh7vpGzJFtw',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a67a87d00f77b1c0',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();
  
@@ -1864,5 +1873,51 @@ document.getElementById('today').textContent =
   });
 })();
 </script>
+
+<style id="v7-usability-refinements">
+@media(max-width:760px){
+  header{padding:10px 12px!important;min-height:0!important}
+  header .logo img{max-height:54px!important;width:auto!important}
+  header h1{font-size:1.08rem!important;margin:5px 0 2px!important}
+  header p{font-size:.82rem!important;margin:0!important}
+  .welcome{padding:13px 14px!important;margin:10px auto!important}
+  .welcome h2{font-size:1.12rem!important;margin:0 0 5px!important}
+  .welcome p{font-size:.88rem!important;margin:0!important}
+  #nbDoneBtn{width:100%;min-height:48px;font-weight:800;font-size:1rem}
+  #nbShareBtn{min-height:36px;font-size:.82rem;padding:7px 12px;opacity:.86}
+}
+.ds-test-tools{margin:12px 0;border:1px dashed #b9cbb9;border-radius:12px;padding:10px 13px;background:#fafcf9}
+.ds-test-tools>summary{cursor:pointer;color:#526b58;font-weight:700;font-size:.88rem}
+.nb-test-tools h3{font-size:.9rem;margin:12px 0 5px}
+.test-clear{background:#8b5147!important;font-size:.82rem!important;min-height:34px!important;padding:6px 12px!important;opacity:.78}
+.daily-text-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 0 14px;padding:8px 10px;border:1px solid #e0e9df;border-radius:10px;background:#f8fbf7;font-size:.82rem}
+.daily-text-controls button{background:#e7f0e7!important;color:#24563a!important;border:1px solid #c8d9c8!important;border-radius:8px;padding:5px 10px;font-size:.8rem}
+.daily-text-controls button[aria-pressed="true"]{background:#d4e7d6!important;border-color:#6d9a76!important;font-weight:800}
+#dailyServices.daily-size-small .ds-card p,#dailyServices.daily-size-small .ds-card li{font-size:.9em!important}
+#dailyServices.daily-size-normal .ds-card p,#dailyServices.daily-size-normal .ds-card li{font-size:1em!important}
+#dailyServices.daily-size-large .ds-card p,#dailyServices.daily-size-large .ds-card li{font-size:1.2em!important;line-height:2!important}
+#helpPrivacyPanel{scroll-margin-top:16px}
+</style>
+<script id="v7-usability-behavior">
+(function(){
+  var clear=document.getElementById('localClearBtn');
+  if(clear){clear.addEventListener('click',function(ev){
+    if(!window.confirm('ثبت‌های آزمایشی فقط از همین گوشی پاک می‌شوند. ادامه می‌دهید؟')){ev.stopImmediatePropagation();ev.preventDefault();}
+  },true);}
+  var services=document.getElementById('dailyServices');
+  var controls=document.getElementById('dailyTextSizeControls');
+  if(services&&controls){
+    controls.querySelectorAll('button[data-daily-size]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var size=btn.getAttribute('data-daily-size');
+        services.classList.remove('daily-size-small','daily-size-normal','daily-size-large');
+        services.classList.add('daily-size-'+size);
+        controls.querySelectorAll('button[data-daily-size]').forEach(function(other){other.setAttribute('aria-pressed',String(other===btn));});
+      });
+    });
+  }
+})();
+</script>
+
 </body>
 </html>
